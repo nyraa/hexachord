@@ -59,6 +59,7 @@ namespace Judge
     void JudgeManager::checkPastNotes(double currentTime)
     {
         ChartManager::Chart* currentChart = ChartManager::Manager::getInstance().getCurrentChart();
+        // Get all active notes within currentTime - 2*BAD to currentTime - BAD, one BAD offset is in getActiveNotes
         const std::vector<ChartManager::Note*>& notes = currentChart->getActiveNotes(currentTime - JUDGE_BAD, 0.0);
         // std::cout << "Number of active notes to check: " << notes.size() << std::endl;
         for (const auto& notePtr : notes)
