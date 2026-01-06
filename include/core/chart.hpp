@@ -16,6 +16,7 @@ namespace ChartManager
         NoteType type;
         double timeStamp; // start time
         double endTime;   // only for Hold notes
+        double hitTime = 0.0; // time when the note was hit for rendering
         NoteStatus state = NoteStatus::Pending;
 
         Note(int kid, NoteType t, double ts, double et = 0.0)

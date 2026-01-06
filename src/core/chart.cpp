@@ -1,6 +1,7 @@
 // chart parser
 #include "core/chart.hpp"
 #include "core/settings.hpp"
+#include "core/judgement.hpp"
 #include <vector>
 #include <string>
 #include <iostream>
