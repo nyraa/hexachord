@@ -13,7 +13,7 @@ namespace AudioManager
             bool load();
             void play();
             void reset();
-            double getCurrentTime();
+            double getCurrentTimeMS();
             double getDuration();
             bool isLoaded() const { return loaded; }
         private:

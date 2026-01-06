@@ -27,7 +27,7 @@ namespace AudioManager
     void TestPlay()
     {
         // Simple test to play a sound (assuming a valid sound file "test.wav" exists)
-        HSTREAM stream = BASS_StreamCreateFile(FALSE, "assets/okusurinondeneyou.wav", 0, 0, 0);
+        HSTREAM stream = BASS_StreamCreateFile(FALSE, "assets/trim.wav", 0, 0, 0);
         if (stream)
         {
             BASS_ChannelPlay(stream, FALSE);
@@ -82,12 +82,13 @@ namespace AudioManager
             BASS_ChannelSetPosition(stream, 0, BASS_POS_BYTE);
         }
     }
-    double MusicTrack::getCurrentTime()
+    /* Get current playback time in milliseconds */
+    double MusicTrack::getCurrentTimeMS()
     {
         if (loaded)
         {
             QWORD pos = BASS_ChannelGetPosition(stream, BASS_POS_BYTE);
-            return BASS_ChannelBytes2Seconds(stream, pos);
+            return BASS_ChannelBytes2Seconds(stream, pos) * 1000.0;
         }
         return 0.0;
     }

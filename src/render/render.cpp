@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstdio>
+#include <iostream>
 
 #include "render/render.hpp"
 #include "core/chart.hpp"
@@ -30,7 +31,7 @@ namespace Render
         float nx, ny, nz;
     } VertexPN;
 
-    static void renderNote(ChartManager::Note note, double currentTime);
+    static void renderNote(ChartManager::Note note, double currentTimeMS);
 
     void Init()
     {
@@ -114,23 +115,25 @@ namespace Render
         glPopMatrix();
 
         // draw a note
-        double currentTime = 0.0; // placeholder for current time
+        ChartManager::Chart* currentChart = ChartManager::Manager::getInstance().getCurrentChart();
+        double currentTimeMS = currentChart->getMusicTrack()->getCurrentTimeMS();
         std::vector<ChartManager::Note> activeNotes;
-        const std::vector<ChartManager::Note*>& notes = ChartManager::Manager::getInstance().getCurrentChart()->getActiveNotes(currentTime, 5.0);
+        const std::vector<ChartManager::Note*>& notes = ChartManager::Manager::getInstance().getCurrentChart()->getActiveNotes(currentTimeMS, 5000.0);
         for (const auto& notePtr : notes) {
             if (notePtr) {
-                renderNote(*notePtr, currentTime);
+                renderNote(*notePtr, currentTimeMS);
+                std::cout << "Rendering Note: Key " << notePtr->keyId << " at " << notePtr->timeStamp << " ms" << std::endl;
             }
         }
         glutSwapBuffers();
     }
 
-    static void renderNote(ChartManager::Note note, double currentTime)
+    static void renderNote(ChartManager::Note note, double currentTimeMS)
     {
         if (note.state != ChartManager::NoteStatus::Pending && note.state != ChartManager::NoteStatus::Hit)
             return;
         Settings::SettingsManager& settings = Settings::SettingsManager::getInstance();
-        float notePosZ = settings.getNoteSpeed() * settings.getZScaleFactor() * (note.timeStamp - currentTime) * -1.0f;
+        float notePosZ = settings.getNoteSpeed() * settings.getZScaleFactor() * (note.timeStamp - currentTimeMS) * -1.0f;
         glPushMatrix();
         glTranslatef(keyX[note.keyId] + noteX, keyY[note.keyId] + noteY, notePosZ + noteZ);
         glScalef(5.0f, 5.0f, 5.0f);
