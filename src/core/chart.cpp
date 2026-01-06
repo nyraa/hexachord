@@ -16,7 +16,7 @@ namespace ChartManager
     
     void Manager::init()
     {
-        charts.push_back(std::make_unique<Chart>("Test", "okusurinondeneyou.wav", "test.chart"));
+        charts.push_back(std::make_unique<Chart>("Test", "trim.wav", "trim.chart"));
     }
 
     void Manager::selectChart(const std::string& title)
