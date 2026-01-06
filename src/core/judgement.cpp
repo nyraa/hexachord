@@ -1,5 +1,6 @@
 // runtime judgment handler
 #include "core/judgement.hpp"
+#include <iostream>
 namespace Judge
 {
     void Init()
@@ -10,6 +11,11 @@ namespace Judge
     {
         checkPastNotes(currentTime);
         processStrokeQueue(currentTime);
+    }
+    void JudgeManager::enqueueStrokeEvent(int keyId, int type, double timeStamp)
+    {
+        StrokeEvent event{ keyId, type, timeStamp };
+        strokeQueue.push(event);
     }
     ChartManager::Note* JudgeManager::findClosestNote(int keyId, double hitTime, double& outDeltaTime)
     {
@@ -53,8 +59,8 @@ namespace Judge
     void JudgeManager::checkPastNotes(double currentTime)
     {
         ChartManager::Chart* currentChart = ChartManager::Manager::getInstance().getCurrentChart();
-        const std::vector<ChartManager::Note*>& notes = currentChart->getActiveNotes(currentTime, 0.0);
-
+        const std::vector<ChartManager::Note*>& notes = currentChart->getActiveNotes(currentTime - 1000, 1000.0);
+        // std::cout << "Number of active notes to check: " << notes.size() << std::endl;
         for (const auto& notePtr : notes)
         {
             if (notePtr && notePtr->state == ChartManager::NoteStatus::Pending)
@@ -63,6 +69,7 @@ namespace Judge
                 {
                     notePtr->state = ChartManager::NoteStatus::Missed;
                     combo = 0; // reset combo on miss
+                    std::cout << "Note Missed: Key " << notePtr->keyId << " at " << notePtr->timeStamp << " ms" << std::endl;
                 }
             }
             else if (notePtr && notePtr->state == ChartManager::NoteStatus::Hit)

@@ -10,6 +10,7 @@
 #include "render/render.hpp"
 #include "core/chart.hpp"
 #include "core/settings.hpp"
+#include "core/judgement.hpp"
 #define DEPTH_LENGTH 1000.0f
 
 namespace Render
@@ -85,6 +86,9 @@ namespace Render
 
     void RenderScene()
     {
+        ChartManager::Chart* currentChart = ChartManager::Manager::getInstance().getCurrentChart();
+        double currentTimeMS = currentChart->getMusicTrack()->getCurrentTimeMS();
+        Judge::JudgeManager::getInstance().update(currentTimeMS);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glMatrixMode(GL_MODELVIEW);
         // draw a hexagon
@@ -123,8 +127,6 @@ namespace Render
         glPopMatrix();
 
         // draw a note
-        ChartManager::Chart* currentChart = ChartManager::Manager::getInstance().getCurrentChart();
-        double currentTimeMS = currentChart->getMusicTrack()->getCurrentTimeMS();
         Settings::SettingsManager& settings = Settings::SettingsManager::getInstance();
         double requestWindowMS = DEPTH_LENGTH / settings.getNoteSpeed() / settings.getZScaleFactor();
         std::vector<ChartManager::Note> activeNotes;
