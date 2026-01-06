@@ -115,6 +115,7 @@ namespace Render
 
         // draw a note
         double currentTime = 0.0; // placeholder for current time
+        std::vector<ChartManager::Note> activeNotes;
         ChartManager::Note sampleNote(0, 0, 5.0); // placeholder note at time 5.0
         renderNote(sampleNote, currentTime);
         glutSwapBuffers();
@@ -122,6 +123,8 @@ namespace Render
 
     static void renderNote(ChartManager::Note note, double currentTime)
     {
+        if (note.state != ChartManager::NoteStatus::Pending && note.state != ChartManager::NoteStatus::Hit)
+            return;
         float notePosZ = Settings::NoteSpeed * (note.timeStamp - currentTime) * -1.0f;
         glPushMatrix();
         glTranslatef(keyX[note.keyId] + noteX, keyY[note.keyId] + noteY, notePosZ + noteZ);

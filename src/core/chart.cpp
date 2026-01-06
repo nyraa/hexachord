@@ -6,7 +6,9 @@ namespace ChartManager
 {
     void Init()
     {
-        
+        // load a default chart for testing
+        Chart* chart = LoadChart("Test Chart", "assets/okusurinondeneyou.wav", "assets/test_chart.chart");
+        SelectChart(chart);
     }
     std::vector<Chart*> charts;
     Chart* currentChart = nullptr;
