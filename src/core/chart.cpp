@@ -33,6 +33,7 @@ namespace ChartManager
             if (!(*it)->isLoaded()) (*it)->loadChart();
             currentChart = it->get();
         }
+        Judge::JudgeManager::getInstance().setTotalScores(currentChart->getTotalScores());
     }
     Chart::Chart(const std::string& title, const std::string& musicPath, const std::string& chartPath)
         : title(title), musicPath(musicPath), chartPath(chartPath)
@@ -51,6 +52,7 @@ namespace ChartManager
         musicTrack->load();
         loaded = true;
         parseChartFile();
+        totalScores = static_cast<uint32_t>(allNotes.size()) * SCORE_PER_NOTE;
         return loaded;
     }
     void Chart::parseChartFile()

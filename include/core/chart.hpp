@@ -4,6 +4,7 @@
 #include <memory>
 #include <algorithm>
 #include "audio/audiomanager.hpp"
+#define SCORE_PER_NOTE 100
 
 namespace ChartManager
 {
@@ -38,7 +39,7 @@ namespace ChartManager
         AudioManager::MusicTrack* getMusicTrack() { return musicTrack.get(); }
         std::string getTitle() const { return title; }
         bool isLoaded() const { return loaded; }
-        
+        uint32_t getTotalScores() const { return totalScores; }
 
     private:
         std::string title;
@@ -47,12 +48,15 @@ namespace ChartManager
         
         std::vector<Note> allNotes;
         std::vector<Note*> activeWindow;
-
-        void parseChartFile();
-        
         bool loaded = false;
         size_t nextNoteSearchIndex = 0;
         std::unique_ptr<AudioManager::MusicTrack> musicTrack;
+        uint32_t totalScores = 0;
+
+        // methods
+        void parseChartFile();
+        // getters
+        // setters
     };
 
     class Manager

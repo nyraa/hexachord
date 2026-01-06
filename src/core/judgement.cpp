@@ -98,16 +98,32 @@ namespace Judge
                 {
                     note->state = ChartManager::NoteStatus::Hit;
                     note->hitTime = event.timeStamp;
-                    // TODO: Update score and combo based on result
                     if (result != BAD)
                     {
                         combo++;
                         if (combo > maxCombo) maxCombo = combo;
                     }
                     // TODO: Update score based on result
+                    switch (result)
+                    {
+                    case PERFECT:
+                        currentScore += static_cast<uint32_t>(SCORE_PER_NOTE * JUDGE_PERFECT_FACTOR);
+                        std::cout << "Judged PERFECT! Key " << event.keyId << " DeltaTime: " << deltaTime << " ms" << std::endl;
+                        break;
+                    case GREAT:
+                        currentScore += static_cast<uint32_t>(SCORE_PER_NOTE * JUDGE_GREAT_FACTOR);
+                        std::cout << "Judged GREAT! Key " << event.keyId << " DeltaTime: " << deltaTime << " ms" << std::endl;
+                        break;
+                    case BAD:
+                        currentScore += static_cast<uint32_t>(SCORE_PER_NOTE * JUDGE_BAD_FACTOR);
+                        std::cout << "Judged BAD! Key " << event.keyId << " DeltaTime: " << deltaTime << " ms" << std::endl;
+                        break;
+                    default:
+                        break;
+                    }
+                    std::cout << "Current Combo: " << combo << " Current Score: " << currentScore << " Current Achievement: " << getAchievement() << "%" << std::endl;
                 }
             }
         }
     }
-
 }
