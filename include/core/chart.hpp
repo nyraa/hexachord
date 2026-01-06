@@ -2,6 +2,8 @@
 #include <vector>
 #include <string>
 
+#include "audio/audiomanager.hpp"
+
 namespace ChartManager
 {
     void Init();
@@ -26,6 +28,7 @@ namespace ChartManager
     {
         public:
             Chart(const std::string& title, const std::string& musicPath, const std::string& chartPath);
+            ~Chart();
             std::vector<Note> getNotes() const { return notes; }
             std::string getTitle() const { return title; }
             std::string getMusicPath() const { return musicPath; }
@@ -40,5 +43,6 @@ namespace ChartManager
             std::vector<Note> notes;
             bool loaded = false;
             u_int64_t nextNoteIndex = 0;
+            AudioManager::MusicTrack* musicTrack = nullptr;
     };
 }
