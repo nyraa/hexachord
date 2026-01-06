@@ -7,6 +7,8 @@
 #include <cstdio>
 
 #include "render/render.hpp"
+#include "core/chart.hpp"
+#include "core/settings.hpp"
 
 namespace Render
 {
@@ -27,6 +29,8 @@ namespace Render
         float px, py, pz;
         float nx, ny, nz;
     } VertexPN;
+
+    static void renderNote(ChartManager::Note note, double currentTime);
 
     void Init()
     {
@@ -110,8 +114,17 @@ namespace Render
         glPopMatrix();
 
         // draw a note
+        double currentTime = 0.0; // placeholder for current time
+        ChartManager::Note sampleNote(0, 0, 5.0); // placeholder note at time 5.0
+        renderNote(sampleNote, currentTime);
+        glutSwapBuffers();
+    }
+
+    static void renderNote(ChartManager::Note note, double currentTime)
+    {
+        float notePosZ = Settings::NoteSpeed * (note.timeStamp - currentTime) * -1.0f;
         glPushMatrix();
-        glTranslatef(keyX[0] + noteX, keyY[0] + noteY, noteZ);
+        glTranslatef(keyX[note.keyId] + noteX, keyY[note.keyId] + noteY, notePosZ + noteZ);
         glScalef(5.0f, 5.0f, 5.0f);
         glBindBuffer(GL_ARRAY_BUFFER, gVboNoteID);
         glEnableClientState(GL_VERTEX_ARRAY);
@@ -126,7 +139,6 @@ namespace Render
         glDrawArrays(GL_TRIANGLES, 0, gNumNoteVertices);
         glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
         glPopMatrix();
-        glutSwapBuffers();
     }
 
     static void normalize2(float *x, float *y)
