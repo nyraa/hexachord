@@ -75,7 +75,7 @@ namespace Judge
             }
             else if (notePtr && notePtr->state == ChartManager::NoteStatus::Hit)
             {
-                if (currentTime - notePtr->hitTime > HIT_DURATION)
+                if (currentTime - notePtr->hitTime > HIT_REL_DURATION)
                 {
                     notePtr->state = ChartManager::NoteStatus::Inactive;
                 }

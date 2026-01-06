@@ -2,7 +2,7 @@
 #define JUDGE_PERFECT 50.0f
 #define JUDGE_GREAT   100.0f
 #define JUDGE_BAD     200.0f
-#define HIT_DURATION 100.0f // the note before removes after being hit (ms)
+#define HIT_REL_DURATION  100.0f // the note before removes after being hit (ms)
 #include <queue>
 #include <cstdint>
 #include "core/chart.hpp"

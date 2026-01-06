@@ -146,9 +146,11 @@ namespace Render
             return;
         Settings::SettingsManager& settings = Settings::SettingsManager::getInstance();
         float notePosZ;
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         if (note.state == ChartManager::NoteStatus::Hit)
         {
-            glColor3f(0.0f, 1.0f, 1.0f); // hit note color
+            glColor4f(1.0f, 0.0f, 1.0f, 1 - (currentTimeMS - note.hitTime) / HIT_REL_DURATION);
             notePosZ = settings.getNoteSpeed() * settings.getZScaleFactor() * (note.timeStamp - note.hitTime) * -1.0f;
         }
         else
@@ -165,6 +167,7 @@ namespace Render
         glVertexPointer(3, GL_FLOAT, sizeof(VertexPN), (GLvoid *)0);
         glNormalPointer(GL_FLOAT, sizeof(VertexPN), (GLvoid *)(3 * sizeof(float)));
         glDrawArrays(GL_TRIANGLES, 0, gNumNoteVertices);
+        glDisable(GL_BLEND);
         // wireframe overlay
         glColor3f(1.0f, 1.0f, 1.0f);
         glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
