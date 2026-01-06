@@ -64,4 +64,5 @@ namespace ChartManager
         std::vector<std::unique_ptr<Chart>> charts;
         Chart* currentChart = nullptr;
     };
+    void Init();
 }

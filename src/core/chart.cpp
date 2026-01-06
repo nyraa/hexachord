@@ -8,7 +8,8 @@ namespace ChartManager
     void Init()
     {
         // load a default chart for testing
-        
+        Manager::getInstance().init();
+        Manager::getInstance().selectChart("Test");
     }
     std::vector<Chart*> charts;
     Chart* currentChart = nullptr;
@@ -45,6 +46,11 @@ namespace ChartManager
         musicTrack = std::make_unique<AudioManager::MusicTrack>(musicPath);
         musicTrack->load();
         loaded = true;
+        // debug notes
+        for (int i = 0; i < 7; ++i)
+        {
+            allNotes.emplace_back(i % 6, NoteType::Tap, i * 0.2);
+        }
         return loaded;
     }
     const std::vector<Note*>& Chart::getActiveNotes(double currentTime, double window)
