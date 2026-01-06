@@ -3,6 +3,7 @@
 #include <GL/glu.h>
 #include <GL/freeglut.h>
 #include <iostream>
+#include <chrono>
 #include "core/game.hpp"
 #include "render/render.hpp"
 #include "core/chart.hpp"
@@ -10,7 +11,7 @@
 namespace Game
 {
     // pre-declare the functions not in the header
-    static void updateTimer(int value);
+    void updateTimer(int value);
 
     void Init()
     {
@@ -20,10 +21,26 @@ namespace Game
         cm.addChart("Test", "assets/trim.wav", "assets/trim.chart");
         glutTimerFunc(16, updateTimer, 0);
     }
-    static void updateTimer(int value)
+    void updateTimer(int value)
     {
-        glutTimerFunc(16, updateTimer, 0);
+        auto& gm = GameManager::getInstance();
+        gm.updateTimerCallback();
         glutPostRedisplay();
+        glutTimerFunc(16, updateTimer, 0);
+    }
+    void Game::GameManager::updateTimerCallback()
+    {
+        if (currentState == GameState::PREPARE)
+        {
+            auto now = std::chrono::steady_clock::now();
+            double deltaTime = std::chrono::duration<double, std::milli>(now - lastFrameTime).count();
+            lastFrameTime = now;
+            prepareTimeMS += deltaTime;
+            if (prepareTimeMS >= 0.0)
+            {
+                StartGame();
+            }
+        }
     }
     void RenderCallback()
     {
@@ -37,7 +54,7 @@ namespace Game
                 break;
             case GameState::PREPARE:
                 // Render prepare countdown
-                break;
+                // break;
             case GameState::PLAYING:
                 // Render gameplay
                 Render::RenderGaming();
@@ -56,22 +73,25 @@ namespace Game
     }
     void GameManager::PrepareGame()
     {
-        currentState = GameState::PREPARE;
-        prepareCount = 0;
         ChartManager::Manager::getInstance().selectChart("Test");
-        prepareBeat();
+        prepareDurationMS = 4 * ChartManager::Manager::getInstance().getCurrentChart()->getSlotDuration();
+        prepareTimeMS = -prepareDurationMS;
+        lastFrameTime = std::chrono::steady_clock::now();
+        currentState = GameState::PREPARE;
+        // prepareCount = 0;
+        // prepareBeat();
     }
     void GameManager::prepareBeat()
     {
         prepareCount++;
         std::cout << "Prepare beat " << prepareCount << std::endl;
-        if (prepareCount >= 6)
+        if (prepareCount >= 4)
         {
             StartGame();
         }
         else
         {
-            glutTimerFunc(1000, [](int){ GameManager::getInstance().prepareBeat(); }, 0);
+            glutTimerFunc(ChartManager::Manager::getInstance().getCurrentChart()->getSlotDuration(), [](int){ GameManager::getInstance().prepareBeat(); }, 0);
         }
     }
     void GameManager::StartGame()
@@ -83,5 +103,21 @@ namespace Game
             chart->play();
         }
         std::cout << "Game Started!" << std::endl;
+    }
+    double GameManager::getCurrentTimeMS()
+    {
+        if (currentState == GameState::PREPARE)
+        {
+            return prepareTimeMS;
+        }
+        if (currentState == GameState::PLAYING)
+        {
+            ChartManager::Chart* chart = ChartManager::Manager::getInstance().getCurrentChart();
+            if (chart && chart->isLoaded())
+            {
+                return chart->getMusicTrack()->getCurrentTimeMS();
+            }
+        }
+        return 0.0;
     }
 }

@@ -68,7 +68,7 @@ namespace ChartManager
         // 當前的累計時間 (ms)
         double currentTimeMS = 0.0;
         // 當前每個 Slot 的持續時間 (ms)
-        double slotDuration = (60.0 / currentBPM / (double)currentTIS) * 1000.0;
+        double currentSlotDuration = (60.0 / currentBPM / (double)currentTIS) * 1000.0;
 
         allNotes.clear();
 
@@ -81,14 +81,16 @@ namespace ChartManager
             // --- 1. 處理動態指令 ---
             if (line.find("!bpm=") == 0) {
                 currentBPM = std::stod(line.substr(5));
+                if (bpm < 0) bpm = currentBPM; // 記錄初始 BPM
                 // 重新計算 Slot 持續時間，影響後續的 Slot
-                slotDuration = (60.0 / currentBPM / (double)currentTIS) * 1000.0;
-                std::cout << "BPM Change: " << currentBPM << " (Slot Dur: " << slotDuration << "ms)" << std::endl;
+                currentSlotDuration = (60.0 / currentBPM / (double)currentTIS) * 1000.0;
+                if (slotDuration < 0) slotDuration = currentSlotDuration;   // 記錄初始 Slot Duration
+                std::cout << "BPM Change: " << currentBPM << " (Slot Dur: " << currentSlotDuration << "ms)" << std::endl;
             }
             else if (line.find("!tis=") == 0) {
                 currentTIS = std::stoi(line.substr(5));
-                slotDuration = (60.0 / currentBPM / (double)currentTIS) * 1000.0;
-                std::cout << "TIS Change: " << currentTIS << " (Slot Dur: " << slotDuration << "ms)" << std::endl;
+                currentSlotDuration = (60.0 / currentBPM / (double)currentTIS) * 1000.0;
+                std::cout << "TIS Change: " << currentTIS << " (Slot Dur: " << currentSlotDuration << "ms)" << std::endl;
             }
             // --- 2. 處理音符資料 ---
             else {
@@ -109,7 +111,7 @@ namespace ChartManager
                     }
                     
                     // 每處理完一個 Slot（遇到逗號），累計時間向前推進
-                    currentTimeMS += slotDuration;
+                    currentTimeMS += currentSlotDuration;
                 }
             }
         }

@@ -11,6 +11,7 @@
 #include "core/chart.hpp"
 #include "core/settings.hpp"
 #include "core/judgement.hpp"
+#include "core/game.hpp"
 #define DEPTH_LENGTH 1000.0f
 
 namespace Render
@@ -93,8 +94,9 @@ namespace Render
 
     void RenderGaming()
     {
+        Game::GameManager& gm = Game::GameManager::getInstance();
         ChartManager::Chart* currentChart = ChartManager::Manager::getInstance().getCurrentChart();
-        double currentTimeMS = currentChart->getMusicTrack()->getCurrentTimeMS();
+        double currentTimeMS = gm.getCurrentTimeMS();
         Judge::JudgeManager::getInstance().update(currentTimeMS);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glMatrixMode(GL_MODELVIEW);

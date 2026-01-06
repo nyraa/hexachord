@@ -38,6 +38,8 @@ namespace ChartManager
         const std::vector<Note*>& getActiveNotes(double currentTime, double lookAheadWindow);
         AudioManager::MusicTrack* getMusicTrack() { return musicTrack.get(); }
         std::string getTitle() const { return title; }
+        double getBPM() const { return bpm; }
+        double getSlotDuration() const { return slotDuration; }
         bool isLoaded() const { return loaded; }
         uint32_t getTotalScores() const { return totalScores; }
 
@@ -52,6 +54,8 @@ namespace ChartManager
         size_t nextNoteSearchIndex = 0;
         std::unique_ptr<AudioManager::MusicTrack> musicTrack;
         uint32_t totalScores = 0;
+        double bpm = -1.0;
+        double slotDuration = -1.0;
 
         // methods
         void parseChartFile();
