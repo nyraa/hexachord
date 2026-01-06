@@ -1,5 +1,6 @@
 // chart parser
 #include "core/chart.hpp"
+#include "core/settings.hpp"
 #include <vector>
 #include <string>
 namespace ChartManager
@@ -7,25 +8,26 @@ namespace ChartManager
     void Init()
     {
         // load a default chart for testing
-        Chart* chart = LoadChart("Test Chart", "assets/okusurinondeneyou.wav", "assets/test_chart.chart");
-        SelectChart(chart);
+        
     }
     std::vector<Chart*> charts;
     Chart* currentChart = nullptr;
-    Chart* LoadChart(const std::string& title, const std::string& musicPath, const std::string& chartPath)
+    
+    void Manager::init()
     {
-        Chart* chart = new Chart(title, musicPath, chartPath);
-        charts.push_back(chart);
-        return chart;
+        charts.push_back(std::make_unique<Chart>("Test", "okusurinondeneyou.wav", "test.chart"));
     }
-    bool SelectChart(Chart* chart)
+
+    void Manager::selectChart(const std::string& title)
     {
-        if (chart->isLoaded() == false)
-        {
-            chart->loadChart();
+        auto it = std::find_if(charts.begin(), charts.end(), [&](const auto& c){
+            return c->getTitle() == title;
+        });
+
+        if (it != charts.end()) {
+            if (!(*it)->isLoaded()) (*it)->loadChart();
+            currentChart = it->get();
         }
-        currentChart = chart;
-        return true;
     }
     Chart::Chart(const std::string& title, const std::string& musicPath, const std::string& chartPath)
         : title(title), musicPath(musicPath), chartPath(chartPath)
@@ -34,33 +36,37 @@ namespace ChartManager
     }
     Chart::~Chart()
     {
-        if (musicTrack)
-        {
-            delete musicTrack;
-            musicTrack = nullptr;
-        }
-    }
-    Note::Note(int keyId, int type, double timeStamp)
-        : keyId(keyId), type(type), timeStamp(timeStamp)
-    {
-    }
-    HoldNote::HoldNote(int keyId, double timeStamp, double endTime)
-        : Note(keyId, 1, timeStamp), endTime(endTime)
-    {
+        
     }
     bool Chart::loadChart()
     {
         if (loaded)
             return true;
-        musicTrack = new AudioManager::MusicTrack(musicPath);
+        musicTrack = std::make_unique<AudioManager::MusicTrack>(musicPath);
         musicTrack->load();
         loaded = true;
         return loaded;
     }
-    std::vector<Note> Chart::getActiveNotes(double currentTime, double window)
+    const std::vector<Note*>& Chart::getActiveNotes(double currentTime, double window)
     {
-        // placeholder implementation
-        return { Note(0, 0, 0.0), Note(1, 0, 0.5), Note(2, 0, 1.0), Note(3, 0, 1.5)
-        , Note(4, 0, 2.0), Note(5, 0, 2.5) };
+        activeWindow.clear();
+        
+        for (auto& note : allNotes) {
+            // if the note is consumed or missed, skip
+            if (note.state == NoteStatus::Inactive || note.state == NoteStatus::Missed) continue;
+
+            // Check the note in visible window (currentTime - JUDGE_BAD ~ currentTime + window)
+            // Or holding Hold Note
+            bool isVisible = (note.timeStamp >= currentTime - JUDGE_BAD && note.timeStamp <= currentTime + window) ||
+                            (note.type == NoteType::Hold && currentTime >= note.timeStamp - JUDGE_BAD && currentTime <= note.endTime + JUDGE_BAD);
+
+            if (isVisible) {
+                activeWindow.push_back(&note);
+            }
+
+            // break early for efficiency
+            if (note.timeStamp > currentTime + window) break;
+        }
+        return activeWindow;
     }
 }

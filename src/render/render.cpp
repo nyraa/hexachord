@@ -116,7 +116,7 @@ namespace Render
         // draw a note
         double currentTime = 0.0; // placeholder for current time
         std::vector<ChartManager::Note> activeNotes;
-        ChartManager::Note sampleNote(0, 0, 5.0); // placeholder note at time 5.0
+        ChartManager::Note sampleNote(0, ChartManager::NoteType::Tap, 5.0); // placeholder note at time 5.0
         renderNote(sampleNote, currentTime);
         glutSwapBuffers();
     }

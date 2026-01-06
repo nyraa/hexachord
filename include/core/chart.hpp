@@ -1,57 +1,67 @@
 #pragma once
-#include <iostream>
 #include <vector>
 #include <string>
-
+#include <memory>
+#include <algorithm>
 #include "audio/audiomanager.hpp"
 
 namespace ChartManager
 {
-    enum class NoteStatus
+    enum class NoteStatus { Pending, Hit, Missed, Inactive };
+    enum class NoteType { Tap = 0, Hold = 1 };
+
+    struct Note
     {
-        Pending,
-        Hit,
-        Missed,
-        Inactive
+        int keyId;
+        NoteType type;
+        double timeStamp; // start time
+        double endTime;   // only for Hold notes
+        NoteStatus state = NoteStatus::Pending;
+
+        Note(int kid, NoteType t, double ts, double et = 0.0)
+            : keyId(kid), type(t), timeStamp(ts), endTime(et) {}
     };
-    class Note
-    {
-        public:
-            Note(int keyId, int type, double timeStamp);
-            int keyId;
-            int type;
-            double timeStamp;
-            double hitTime = -1.0;
-            NoteStatus state = NoteStatus::Pending;
-    };
-    class HoldNote : public Note
-    {
-        public:
-            HoldNote(int keyId, double timeStamp, double endTime);
-            double endTime;
-    };
+
     class Chart
     {
-        public:
-            Chart(const std::string& title, const std::string& musicPath, const std::string& chartPath);
-            ~Chart();
-            std::vector<Note> getNotes() const { return notes; }
-            std::string getTitle() const { return title; }
-            std::string getMusicPath() const { return musicPath; }
-            std::string getChartPath() const { return chartPath; }
-            bool isLoaded() const { return loaded; }
-            bool loadChart();
-        private:
-            std::vector<Note> getActiveNotes(double currentTime, double window);
-            std::string title;
-            std::string musicPath;
-            std::string chartPath;
-            std::vector<Note> notes;
-            bool loaded = false;
-            u_int64_t nextNoteIndex = 0;
-            AudioManager::MusicTrack* musicTrack = nullptr;
+    public:
+        Chart(const std::string& title, const std::string& musicPath, const std::string& chartPath);
+        ~Chart();
+
+        bool loadChart();
+        
+        const std::vector<Note*>& getActiveNotes(double currentTime, double lookAheadWindow);
+
+        std::string getTitle() const { return title; }
+        bool isLoaded() const { return loaded; }
+
+    private:
+        std::string title;
+        std::string musicPath;
+        std::string chartPath;
+        
+        std::vector<Note> allNotes;
+        std::vector<Note*> activeWindow;
+        
+        bool loaded = false;
+        size_t nextNoteSearchIndex = 0;
+        std::unique_ptr<AudioManager::MusicTrack> musicTrack;
     };
-    void Init();
-    bool SelectChart(Chart* chart);
-    Chart* LoadChart(const std::string& title, const std::string& musicPath, const std::string& chartPath);
+
+    class Manager
+    {
+    public:
+        static Manager& getInstance() {
+            static Manager instance;
+            return instance;
+        }
+
+        void init();
+        void selectChart(const std::string& title);
+        Chart* getCurrentChart() { return currentChart; }
+
+    private:
+        std::vector<std::unique_ptr<Chart>> charts;
+        Chart* currentChart = nullptr;
+    };
 }
