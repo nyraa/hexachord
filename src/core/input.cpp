@@ -27,7 +27,7 @@ namespace Input
             case 'J':
                 {
                     double currentTime = ChartManager::Manager::getInstance().getCurrentChart()->getMusicTrack()->getCurrentTimeMS();
-                    Judge::JudgeManager::getInstance().enqueueStrokeEvent(5, 0, currentTime);
+                    Judge::JudgeManager::getInstance().enqueueStrokeEvent(1, 0, currentTime);
                     // std::cout << "Key J pressed at " << currentTime << " ms" << std::endl;
                 }
                 break;
@@ -43,12 +43,12 @@ namespace Input
             case 'L':
                 {
                     double currentTime = ChartManager::Manager::getInstance().getCurrentChart()->getMusicTrack()->getCurrentTimeMS();
-                    Judge::JudgeManager::getInstance().enqueueStrokeEvent(1, 0, currentTime);
+                    Judge::JudgeManager::getInstance().enqueueStrokeEvent(5, 0, currentTime);
                     // std::cout << "Key L pressed at " << currentTime << " ms" << std::endl;
                 }
                 break;
-            case 's':
-            case 'S':
+            case 'f':
+            case 'F':
                 {
                     double currentTime = ChartManager::Manager::getInstance().getCurrentChart()->getMusicTrack()->getCurrentTimeMS();
                     Judge::JudgeManager::getInstance().enqueueStrokeEvent(2, 0, currentTime);
@@ -63,8 +63,8 @@ namespace Input
                     // std::cout << "Key D pressed at " << currentTime << " ms" << std::endl;
                 }
                 break;
-            case 'f':
-            case 'F':
+            case 's':
+            case 'S':
                 {
                     double currentTime = ChartManager::Manager::getInstance().getCurrentChart()->getMusicTrack()->getCurrentTimeMS();
                     Judge::JudgeManager::getInstance().enqueueStrokeEvent(4, 0, currentTime);
