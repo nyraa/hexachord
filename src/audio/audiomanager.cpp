@@ -38,4 +38,66 @@ namespace AudioManager
             std::cerr << "Failed to create stream for test sound." << std::endl;
         }
     }
+    MusicTrack::MusicTrack(const std::string& filepath)
+        : filepath(filepath)
+    {
+    }
+    MusicTrack::~MusicTrack()
+    {
+        if (loaded)
+        {
+            BASS_StreamFree(stream);
+        }
+    }
+    bool MusicTrack::load()
+    {
+        if (loaded)
+            return true;
+
+        // Load longer in buffer
+        BASS_SetConfig(BASS_CONFIG_BUFFER, 5000);
+        HSTREAM stream = BASS_StreamCreateFile(FALSE, filepath.c_str(), 0, 0, 0);
+        if (stream)
+        {
+            loaded = true;
+            return true;
+        }
+        else
+        {
+            std::cerr << "Failed to load music track: " << filepath << std::endl;
+            return false;
+        }
+    }
+    void MusicTrack::play()
+    {
+        if (loaded)
+        {
+            BASS_ChannelPlay(stream, FALSE);
+        }
+    }
+    void MusicTrack::reset()
+    {
+        if (loaded)
+        {
+            BASS_ChannelSetPosition(stream, 0, BASS_POS_BYTE);
+        }
+    }
+    double MusicTrack::getCurrentTime()
+    {
+        if (loaded)
+        {
+            QWORD pos = BASS_ChannelGetPosition(stream, BASS_POS_BYTE);
+            return BASS_ChannelBytes2Seconds(stream, pos);
+        }
+        return 0.0;
+    }
+    double MusicTrack::getDuration()
+    {
+        if (loaded)
+        {
+            QWORD len = BASS_ChannelGetLength(stream, BASS_POS_BYTE);
+            return BASS_ChannelBytes2Seconds(stream, len);
+        }
+        return 0.0;
+    }
 } // namespace AudioManager
