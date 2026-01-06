@@ -17,6 +17,10 @@ namespace Render
     float noteX = 0.0f;
     float noteY = 0.0f;
     float noteZ = 0.0f;
+    const int numKeys = 6;
+    const float ringRadius = 50.0f;
+    float keyX[6];
+    float keyY[6];
 
     typedef struct VertexPN
     {
@@ -35,6 +39,13 @@ namespace Render
         glFrontFace(GL_CCW);
         glEnable(GL_CULL_FACE);
         InitVBO();
+
+        // Precompute key positions
+        for (int i = 0; i < numKeys; ++i)
+        {
+            keyX[i] = cosf(i * (2.0f * M_PI / numKeys)) * ringRadius;
+            keyY[i] = sinf(i * (2.0f * M_PI / numKeys)) * ringRadius;
+        }
     }
 
 
@@ -69,7 +80,6 @@ namespace Render
         glPushMatrix();
         // draw a green wireframe hexagon centered at origin
         const int verts = 6;
-        const float radius = 50.0f;
         const float lineDepth = 1000.0f; // how far along -Z each vertex line goes
 
         glColor3f(0.0f, 1.0f, 0.0f);
@@ -80,8 +90,8 @@ namespace Render
         for (int i = 0; i < verts; ++i)
         {
             float angle = i * 2.0f * M_PI / verts;
-            float x = cosf(angle) * radius;
-            float y = sinf(angle) * radius;
+            float x = cosf(angle) * ringRadius;
+            float y = sinf(angle) * ringRadius;
             glVertex3f(x, y, 0.0f);
         }
         glEnd();
@@ -91,8 +101,8 @@ namespace Render
         for (int i = 0; i < verts; ++i)
         {
             float angle = i * 2.0f * M_PI / verts;
-            float x = cosf(angle) * radius;
-            float y = sinf(angle) * radius;
+            float x = cosf(angle) * ringRadius;
+            float y = sinf(angle) * ringRadius;
             glVertex3f(x, y, 0.0f);
             glVertex3f(x, y, -lineDepth);
         }
@@ -101,11 +111,7 @@ namespace Render
 
         // draw a note
         glPushMatrix();
-        int key = 0;
-        float keyAngle = key * (2.0f * M_PI / 6.0f); // 6 keys
-        float keyX = cosf(keyAngle) * radius;
-        float keyY = sinf(keyAngle) * radius;
-        glTranslatef(keyX + noteX, keyY + noteY, noteZ);
+        glTranslatef(keyX[0] + noteX, keyY[0] + noteY, noteZ);
         glScalef(5.0f, 5.0f, 5.0f);
         glBindBuffer(GL_ARRAY_BUFFER, gVboNoteID);
         glEnableClientState(GL_VERTEX_ARRAY);
