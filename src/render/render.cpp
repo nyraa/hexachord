@@ -145,7 +145,17 @@ namespace Render
         if (note.state != ChartManager::NoteStatus::Pending && note.state != ChartManager::NoteStatus::Hit)
             return;
         Settings::SettingsManager& settings = Settings::SettingsManager::getInstance();
-        float notePosZ = settings.getNoteSpeed() * settings.getZScaleFactor() * (note.timeStamp - currentTimeMS) * -1.0f;
+        float notePosZ;
+        if (note.state == ChartManager::NoteStatus::Hit)
+        {
+            glColor3f(0.0f, 1.0f, 1.0f); // hit note color
+            notePosZ = settings.getNoteSpeed() * settings.getZScaleFactor() * (note.timeStamp - note.hitTime) * -1.0f;
+        }
+        else
+        {
+            glColor3f(1.0f, 0.0f, 1.0f);
+            notePosZ = settings.getNoteSpeed() * settings.getZScaleFactor() * (note.timeStamp - currentTimeMS) * -1.0f;
+        }
         glPushMatrix();
         glTranslatef(keyX[note.keyId] + noteX, keyY[note.keyId] + noteY, notePosZ + noteZ);
         glScalef(5.0f, 5.0f, 5.0f);
@@ -154,7 +164,6 @@ namespace Render
         glEnableClientState(GL_NORMAL_ARRAY);
         glVertexPointer(3, GL_FLOAT, sizeof(VertexPN), (GLvoid *)0);
         glNormalPointer(GL_FLOAT, sizeof(VertexPN), (GLvoid *)(3 * sizeof(float)));
-        glColor3f(1.0f, 0.0f, 1.0f);
         glDrawArrays(GL_TRIANGLES, 0, gNumNoteVertices);
         // wireframe overlay
         glColor3f(1.0f, 1.0f, 1.0f);
