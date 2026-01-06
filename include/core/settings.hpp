@@ -1,7 +1,8 @@
+#pragma once
 namespace Settings
 {
-    const float speed = 4.0f;
+    const float NoteSpeed = 4.0f;
     // offsets in milliseconds
-    const float offsetA = 0.0f; // note<->audio offset
-    const float offsetB = 0.0f; // input<->audio offset
+    const float OffsetA = 0.0f; // note<->audio offset
+    const float OffsetB = 0.0f; // input<->audio offset
 }

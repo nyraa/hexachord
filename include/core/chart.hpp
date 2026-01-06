@@ -1,3 +1,4 @@
+#pragma once
 #include <iostream>
 #include <vector>
 #include <string>
@@ -6,7 +7,6 @@
 
 namespace ChartManager
 {
-    void Init();
     enum class NoteStatus
     {
         Pending,
@@ -51,4 +51,7 @@ namespace ChartManager
             u_int64_t nextNoteIndex = 0;
             AudioManager::MusicTrack* musicTrack = nullptr;
     };
+    void Init();
+    bool SelectChart(Chart* chart);
+    Chart* LoadChart(const std::string& title, const std::string& musicPath, const std::string& chartPath);
 }
