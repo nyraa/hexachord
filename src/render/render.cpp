@@ -14,7 +14,9 @@ namespace Render
     static GLfloat windowHeight = 100.0f;
     GLuint gVboNoteID;
     GLsizei gNumNoteVertices;
-
+    float noteX = 0.0f;
+    float noteY = 0.0f;
+    float noteZ = 0.0f;
 
     typedef struct VertexPN
     {
@@ -65,11 +67,10 @@ namespace Render
         glLoadIdentity();
         glTranslatef(0.0f, 0.0f, -50.0f);
         glPushMatrix();
-        glScalef(50.0f, 50.0f, 50.0f);
         // draw a green wireframe hexagon centered at origin
         const int verts = 6;
-        const float radius = 1.0f;
-        const float lineDepth = 50.0f; // how far along -Z each vertex line goes
+        const float radius = 50.0f;
+        const float lineDepth = 1000.0f; // how far along -Z each vertex line goes
 
         glColor3f(0.0f, 1.0f, 0.0f);
         glLineWidth(2.0f);
@@ -102,9 +103,9 @@ namespace Render
         glPushMatrix();
         int key = 0;
         float keyAngle = key * (2.0f * M_PI / 6.0f); // 6 keys
-        float keyX = cosf(keyAngle) * 30.0f; // radius 30
-        float keyY = sinf(keyAngle) * 30.0f;
-        glTranslatef(keyX, keyY, 10.0f);
+        float keyX = cosf(keyAngle) * radius;
+        float keyY = sinf(keyAngle) * radius;
+        glTranslatef(keyX + noteX, keyY + noteY, noteZ);
         glScalef(5.0f, 5.0f, 5.0f);
         glBindBuffer(GL_ARRAY_BUFFER, gVboNoteID);
         glEnableClientState(GL_VERTEX_ARRAY);
@@ -149,8 +150,8 @@ namespace Render
     {
         const int N = 6;
         const float r = 1.0f;        // 正六角形：邊長 = 外接圓半徑
-        const float z0 = -0.5f;
-        const float z1 =  0.5f;
+        const float z0 = -1.0f;
+        const float z1 =  0.0f;
 
         // 頂點數：
         // sides: 6 faces * 2 tris * 3 = 36

@@ -4,11 +4,15 @@
 #include <iostream>
 #include "render/render.hpp"
 #include "audio/audiomanager.hpp"
+#include "core/input.hpp"
 
 int main(int argc, char* argv[]) {
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
+    glutInitWindowSize(800, 600);
     glutCreateWindow("Hexachord");
+
+    Input::Init();
 
     Render::Init();
 
