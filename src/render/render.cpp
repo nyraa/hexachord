@@ -31,6 +31,7 @@ namespace Render
         float nx, ny, nz;
     } VertexPN;
 
+    static void update(int value);
     static void renderNote(ChartManager::Note note, double currentTimeMS);
 
     void Init()
@@ -51,8 +52,14 @@ namespace Render
             keyX[i] = cosf(i * (2.0f * M_PI / numKeys)) * ringRadius;
             keyY[i] = sinf(i * (2.0f * M_PI / numKeys)) * ringRadius;
         }
+        glutTimerFunc(16, update, 0);
     }
 
+    static void update(int value)
+    {
+        glutPostRedisplay();
+        glutTimerFunc(16, update, 0);
+    }
 
     void ChangeSize(int w, int h)
     {
@@ -122,7 +129,7 @@ namespace Render
         for (const auto& notePtr : notes) {
             if (notePtr) {
                 renderNote(*notePtr, currentTimeMS);
-                std::cout << "Rendering Note: Key " << notePtr->keyId << " at " << notePtr->timeStamp << " ms" << std::endl;
+                // std::cout << "Rendering Note: Key " << notePtr->keyId << " at " << notePtr->timeStamp << " ms" << std::endl;
             }
         }
         glutSwapBuffers();

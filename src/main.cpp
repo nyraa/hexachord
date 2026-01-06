@@ -13,14 +13,15 @@ int main(int argc, char* argv[]) {
     glutInitWindowSize(800, 600);
     glutCreateWindow("Hexachord");
 
+    // audio engine must be initialized before chart manager
+    AudioManager::Init();
     ChartManager::Init();
 
     Input::Init();
 
     Render::Init();
 
-    AudioManager::Init();
-    AudioManager::TestPlay();
+    // AudioManager::TestPlay();
     glutMainLoop();
     return 0;
 }

@@ -28,13 +28,16 @@ namespace ChartManager
         Chart(const std::string& title, const std::string& musicPath, const std::string& chartPath);
         ~Chart();
 
+        // methods
         bool loadChart();
-        
+        void play();
+
+        // getters
         const std::vector<Note*>& getActiveNotes(double currentTime, double lookAheadWindow);
         AudioManager::MusicTrack* getMusicTrack() { return musicTrack.get(); }
-
         std::string getTitle() const { return title; }
         bool isLoaded() const { return loaded; }
+        
 
     private:
         std::string title;

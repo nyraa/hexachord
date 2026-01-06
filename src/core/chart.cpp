@@ -116,6 +116,14 @@ namespace ChartManager
         file.close();
         std::cout << "Chart Loaded. Total Duration: " << currentTimeMS << " ms" << std::endl;
     }
+
+    void Chart::play()
+    {
+        if (musicTrack && musicTrack->isLoaded()) {
+            musicTrack->play();
+        }
+    }
+
     const std::vector<Note*>& Chart::getActiveNotes(double currentTime, double window)
     {
         activeWindow.clear();

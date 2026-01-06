@@ -51,6 +51,7 @@ namespace AudioManager
     }
     bool MusicTrack::load()
     {
+        std::cout << "Loading music track: " << filepath << std::endl;
         if (loaded)
             return true;
 
@@ -60,6 +61,8 @@ namespace AudioManager
         if (stream)
         {
             loaded = true;
+            std::cout << "Music track loaded successfully: " << filepath << std::endl;
+            this->stream = stream;
             return true;
         }
         else

@@ -1,5 +1,6 @@
 #include "core/input.hpp"
 #include "render/render.hpp"
+#include "core/chart.hpp"
 #include <GL/freeglut.h>
 #include <iostream>
 
@@ -15,6 +16,11 @@ namespace Input
     {
         switch (key)
         {
+            // enter key
+            case 13:
+                std::cout << "Enter key pressed." << std::endl;
+                ChartManager::Manager::getInstance().getCurrentChart()->play();
+                break;
             case 'a':
             case 'A':
                 Render::noteX -= 5.0f;
@@ -50,6 +56,6 @@ namespace Input
     }
     void SpecialHandle(int key, int x, int y)
     {
-
+        glutPostRedisplay();
     }
 }
