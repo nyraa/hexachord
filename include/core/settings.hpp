@@ -30,7 +30,7 @@ namespace Settings
         SettingsManager(const SettingsManager&) = delete;
         SettingsManager& operator=(const SettingsManager&) = delete;
         float noteSpeed = 7.0f;
-        float zScaleFactor = 0.001f;
+        float zScaleFactor = 0.01f;
         float OffsetA = 0.0f;   // note<->audio offset
         float OffsetB = 0.0f;   // input<->audio offset
     };

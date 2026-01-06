@@ -10,6 +10,7 @@
 #include "render/render.hpp"
 #include "core/chart.hpp"
 #include "core/settings.hpp"
+#define DEPTH_LENGTH 1000.0f
 
 namespace Render
 {
@@ -92,7 +93,7 @@ namespace Render
         glPushMatrix();
         // draw a green wireframe hexagon centered at origin
         const int verts = 6;
-        const float lineDepth = 1000.0f; // how far along -Z each vertex line goes
+        const float lineDepth = DEPTH_LENGTH; // how far along -Z each vertex line goes
 
         glColor3f(0.0f, 1.0f, 0.0f);
         glLineWidth(2.0f);
@@ -124,8 +125,10 @@ namespace Render
         // draw a note
         ChartManager::Chart* currentChart = ChartManager::Manager::getInstance().getCurrentChart();
         double currentTimeMS = currentChart->getMusicTrack()->getCurrentTimeMS();
+        Settings::SettingsManager& settings = Settings::SettingsManager::getInstance();
+        double requestWindowMS = DEPTH_LENGTH / settings.getNoteSpeed() / settings.getZScaleFactor();
         std::vector<ChartManager::Note> activeNotes;
-        const std::vector<ChartManager::Note*>& notes = ChartManager::Manager::getInstance().getCurrentChart()->getActiveNotes(currentTimeMS, 5000.0);
+        const std::vector<ChartManager::Note*>& notes = ChartManager::Manager::getInstance().getCurrentChart()->getActiveNotes(currentTimeMS, requestWindowMS);
         for (const auto& notePtr : notes) {
             if (notePtr) {
                 renderNote(*notePtr, currentTimeMS);
