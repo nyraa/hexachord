@@ -24,6 +24,12 @@ namespace ChartManager
             double hitTime = -1.0;
             NoteStatus state = NoteStatus::Pending;
     };
+    class HoldNote : public Note
+    {
+        public:
+            HoldNote(int keyId, double timeStamp, double endTime);
+            double endTime;
+    };
     class Chart
     {
         public:
