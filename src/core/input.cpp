@@ -2,6 +2,7 @@
 #include "render/render.hpp"
 #include "core/chart.hpp"
 #include "core/judgement.hpp"
+#include "core/game.hpp"
 #include <GL/freeglut.h>
 #include <iostream>
 
@@ -20,7 +21,7 @@ namespace Input
             // enter key
             case 13:
                 std::cout << "Enter key pressed." << std::endl;
-                ChartManager::Manager::getInstance().getCurrentChart()->play();
+                Game::GameManager::getInstance().PrepareGame();
                 break;
             case 'j':
             case 'J':

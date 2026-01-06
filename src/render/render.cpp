@@ -33,13 +33,11 @@ namespace Render
         float nx, ny, nz;
     } VertexPN;
 
-    static void update(int value);
     static void renderNote(ChartManager::Note note, double currentTimeMS);
 
     void Init()
     {
         glewInit();
-        glutDisplayFunc(Render::RenderScene);
         glutReshapeFunc(Render::ChangeSize);
         glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
         glEnable(GL_DEPTH_TEST);
@@ -54,13 +52,6 @@ namespace Render
             keyX[i] = cosf(i * (2.0f * M_PI / numKeys)) * ringRadius;
             keyY[i] = sinf(i * (2.0f * M_PI / numKeys)) * ringRadius;
         }
-        glutTimerFunc(16, update, 0);
-    }
-
-    static void update(int value)
-    {
-        glutPostRedisplay();
-        glutTimerFunc(16, update, 0);
     }
 
     void ChangeSize(int w, int h)
@@ -84,7 +75,23 @@ namespace Render
         glMatrixMode(GL_MODELVIEW);
     }
 
-    void RenderScene()
+    void RenderMenu()
+    {
+        // Render the menu screen
+        // Render a place holder
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glMatrixMode(GL_MODELVIEW);
+        glLoadIdentity();
+        glTranslatef(0.0f, 0.0f, -200.0f);
+        glColor3f(1.0f, 1.0f, 1.0f);
+        glRasterPos2f(-20.0f, 0.0f);
+        const char* message = "Menu Screen - Press Enter to Start";
+        for (const char* c = message; *c != '\0'; c++) {
+            glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, *c);
+        }
+    }
+
+    void RenderGaming()
     {
         ChartManager::Chart* currentChart = ChartManager::Manager::getInstance().getCurrentChart();
         double currentTimeMS = currentChart->getMusicTrack()->getCurrentTimeMS();
@@ -137,7 +144,6 @@ namespace Render
                 // std::cout << "Rendering Note: Key " << notePtr->keyId << " at " << notePtr->timeStamp << " ms" << std::endl;
             }
         }
-        glutSwapBuffers();
     }
 
     static void renderNote(ChartManager::Note note, double currentTimeMS)

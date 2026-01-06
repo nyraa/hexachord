@@ -1,6 +1,7 @@
 namespace Render
 {
-    void RenderScene();
+    void RenderMenu();
+    void RenderGaming();
     void Init();
     void InitVBO();
     void ChangeSize(int w, int h);

@@ -69,6 +69,9 @@ namespace ChartManager
 
         void init();
         void selectChart(const std::string& title);
+        void addChart(std::string title, std::string musicPath, std::string chartPath) {
+            charts.push_back(std::make_unique<Chart>(title, musicPath, chartPath));
+        }
         Chart* getCurrentChart() { return currentChart; }
 
     private:

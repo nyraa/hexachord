@@ -11,16 +11,14 @@ namespace ChartManager
 {
     void Init()
     {
-        // load a default chart for testing
-        Manager::getInstance().init();
-        Manager::getInstance().selectChart("Test");
+        
     }
     std::vector<Chart*> charts;
     Chart* currentChart = nullptr;
     
     void Manager::init()
     {
-        charts.push_back(std::make_unique<Chart>("Test", "assets/trim.wav", "assets/trim.chart"));
+        
     }
 
     void Manager::selectChart(const std::string& title)

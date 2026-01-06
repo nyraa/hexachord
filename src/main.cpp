@@ -6,6 +6,7 @@
 #include "audio/audiomanager.hpp"
 #include "core/input.hpp"
 #include "core/chart.hpp"
+#include "core/game.hpp"
 
 int main(int argc, char* argv[]) {
     glutInit(&argc, argv);
@@ -14,12 +15,11 @@ int main(int argc, char* argv[]) {
     glutCreateWindow("Hexachord");
 
     // audio engine must be initialized before chart manager
-    AudioManager::Init();
-    ChartManager::Init();
-
-    Input::Init();
-
-    Render::Init();
+    Game::Init();             // setup game states and timer
+    AudioManager::Init();       // setup BASS audio
+    ChartManager::Init();       // empty now
+    Input::Init();              // bind keys
+    Render::Init();             // setup rc
 
     // AudioManager::TestPlay();
     glutMainLoop();
